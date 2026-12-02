@@ -7,8 +7,8 @@
 A ginger tabby kitten peeking out of a woven basket beside a ball of yarn, in warm window light.
 Drawn entirely in code with Pillow (no AI image generation, no downloaded images, no network, no text).
 
-- `main.py` writes a 1024x1024 PNG to `/output/entry.png` (and a copy to `output/entry.png`).
+- `main.py` writes a 1024x1024 PNG to `/output/entry.png` (or `$MAKEFUN_OUTPUT_DIR`), plus a best-effort copy to `output/entry.png`.
 - `kitlib.py` holds the shared helpers: layered fur strokes, glossy eyes, kitten head, bokeh, rim light.
 - `variants/` holds the three scenes that were compared: basket (the winner), mug and knit blanket.
 
-Run: `python3 main.py` (needs Pillow).
+Run: `python3 main.py` (Pillow is vendored in `vendor/`, so nothing needs installing).

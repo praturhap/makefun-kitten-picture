@@ -3,6 +3,15 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+# Stock python:3.13-slim has no third-party packages, so Pillow (cp313 wheel,
+# trimmed) is vendored in vendor/. Use an installed Pillow if it imports,
+# otherwise fall back to the vendored one.
+try:
+    import PIL.Image  # noqa: F401
+except ImportError:
+    for _m in [m for m in sys.modules if m == "PIL" or m.startswith("PIL.")]:
+        del sys.modules[_m]
+    sys.path.insert(0, os.path.join(HERE, "vendor"))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "variants"))
 
@@ -21,14 +30,19 @@ def save(img, path):
 def main():
     img = render()
     assert img.size == (1024, 1024)
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     try:
-        os.makedirs("/output", exist_ok=True)
-        save(img, "/output/entry.png")
+        os.makedirs(out_dir, exist_ok=True)
+        save(img, os.path.join(out_dir, "entry.png"))
     except OSError:
         pass
-    # local copy for testing
-    os.makedirs(os.path.join(HERE, "output"), exist_ok=True)
-    save(img, os.path.join(HERE, "output", "entry.png"))
+    # best-effort local copy for testing (repo may be read-only in the grader)
+    try:
+        local = os.path.join(HERE, "output")
+        os.makedirs(local, exist_ok=True)
+        save(img, os.path.join(local, "entry.png"))
+    except OSError:
+        pass
 
 
 if __name__ == "__main__":
