@@ -772,7 +772,7 @@ def encode():
             for i, pl in enumerate(planes):
                 row[i::3] = pl[y * W:(y + 1) * W]
             cur = bytes(row)
-            raw.append(2)  # "Up" filter
+            raw.append(2)  # PNG filter type 2 = "Up" (each byte minus the byte above)
             raw += bytes([(a - b) & 255 for a, b in zip(cur, prev)])
             prev = cur
         data = (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", W, W, 8, 2, 0, 0, 0))
